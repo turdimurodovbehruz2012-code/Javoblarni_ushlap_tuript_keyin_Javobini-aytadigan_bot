@@ -1,5 +1,5 @@
 """
-Ijod Maktab natijalar boti — asosiy fayl.
+Ijod Maktab natijalar boti
 Ishga tushirish: python bot.py
 """
 
@@ -28,8 +28,11 @@ from handlers.admin_handlers import (
     receive_ball,
     cmd_yubor,
     cmd_statistika,
+    cmd_admin_qoshish,
+    receive_new_admin,
     WAITING_PASSWORD,
     WAITING_BALL,
+    WAITING_NEW_ADMIN,
 )
 
 logging.basicConfig(
@@ -45,6 +48,7 @@ def main() -> None:
 
     app = Application.builder().token(BOT_TOKEN).build()
 
+    # User: /start → exam_id
     user_conv = ConversationHandler(
         entry_points=[CommandHandler("start", cmd_start)],
         states={
@@ -54,6 +58,7 @@ def main() -> None:
         name="user_conv",
     )
 
+    # Admin login: /admin → parol
     admin_conv = ConversationHandler(
         entry_points=[CommandHandler("admin", cmd_admin)],
         states={
@@ -63,6 +68,7 @@ def main() -> None:
         name="admin_conv",
     )
 
+    # O'tish bali: /ball
     ball_conv = ConversationHandler(
         entry_points=[CommandHandler("ball", cmd_ball)],
         states={
@@ -72,9 +78,20 @@ def main() -> None:
         name="ball_conv",
     )
 
+    # Yangi admin qo'shish: /admin_qoshish
+    add_admin_conv = ConversationHandler(
+        entry_points=[CommandHandler("admin_qoshish", cmd_admin_qoshish)],
+        states={
+            WAITING_NEW_ADMIN: [MessageHandler(filters.TEXT & ~filters.COMMAND, receive_new_admin)],
+        },
+        fallbacks=[],
+        name="add_admin_conv",
+    )
+
     app.add_handler(user_conv)
     app.add_handler(admin_conv)
     app.add_handler(ball_conv)
+    app.add_handler(add_admin_conv)
     app.add_handler(CommandHandler("yubor", cmd_yubor))
     app.add_handler(CommandHandler("statistika", cmd_statistika))
 
